@@ -424,12 +424,13 @@ export default function Navbar() {
               >
                 Sign up or log in to Arazen account
               </button>
-              <a
-                href="#"
-                className={`mt-5 block text-center text-brand-orange transition-colors duration-200 hover:text-brand-purple ${focusCls}`}
+              <button
+                type="button"
+                onClick={() => setProfileOpen(false)}
+                className={`mx-auto mt-5 block text-center text-brand-orange transition-colors duration-200 hover:text-brand-purple ${focusCls}`}
               >
                 Learn more about Arazen accounts
-              </a>
+              </button>
             </div>
           </div>
         </div>
