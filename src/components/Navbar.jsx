@@ -173,7 +173,7 @@ export default function Navbar() {
           scrolled || openId ? "border-gray-200" : "border-transparent"
         }`}
       >
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
           {/* Brand */}
           <Link
             to="/"
@@ -253,7 +253,7 @@ export default function Navbar() {
           }`}
         >
           {section && (
-            <div className="mx-auto grid max-w-6xl grid-cols-12 gap-8 px-4 py-10">
+            <div className="mx-auto grid max-w-7xl grid-cols-12 gap-8 px-6 py-10">
               <p
                 key={`t-${section.id}`}
                 className="nav-in col-span-3 text-2xl font-semibold text-brand-gray"

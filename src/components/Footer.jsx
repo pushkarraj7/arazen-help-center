@@ -83,7 +83,7 @@ export default function Footer() {
         className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-orange/60 to-transparent"
       />
 
-      <div className="mx-auto max-w-7xl px-6 py-14">
+      <div className="mx-auto px-6 py-14">
         <div className="grid gap-12 md:grid-cols-12">
           {/* Brand */}
           <div className="md:col-span-5">
