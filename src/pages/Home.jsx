@@ -1,9 +1,9 @@
 import Hero from "../components/Hero";
 import FeatureCard from "../components/FeatureCard";
 import { features } from "../data/features";
-import Highlights from "../components/Highlights";
+// import Highlights from "../components/Highlights";
 
-const FEATURED = [0, 5, 8]; // wide cards
+// const FEATURED = [0, 5, 8]; // wide cards
 export default function Home() {
   return (
     <>
