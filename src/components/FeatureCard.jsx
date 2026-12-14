@@ -1,5 +1,28 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
+import { businessPulse } from "../data/businessPulse";
+import { projectsTasks } from "../data/projectsTasks";
+import { inbox } from "../data/inbox";
+import { whatsapp } from "../data/whatsapp";
+import { files } from "../data/files";
+import { commandCenter } from "../data/commandCenter";
+import { workspaces } from "../data/workspaces";
+import { campaigns } from "../data/campaigns";
+import { automations } from "../data/automations";
+import { controlCenter } from "../data/controlCenter";
+
+const guides = {
+  "business-pulse": businessPulse,
+  "projects-and-tasks": projectsTasks,
+  inbox,
+  whatsapp,
+  files,
+  "command-center": commandCenter,
+  workspaces,
+  campaigns,
+  automations,
+  "control-center": controlCenter,
+};
 
 const tones = [
   {
@@ -20,8 +43,12 @@ const tones = [
 
 export default function FeatureCard({ feature, index = 0 }) {
   const Icon = feature.icon;
-  const articles = feature.articles ?? [];
+  const articles =
+    guides[feature.slug]?.sections.flatMap((s) => s.articles) ??
+    feature.articles ??
+    [];
   const count = articles.length;
+  const extra = count - 3;
   const t = tones[index % 2];
 
   const move = (e) => {
@@ -38,11 +65,11 @@ export default function FeatureCard({ feature, index = 0 }) {
     >
       {/* gradient border */}
       <div className="h-full rounded-[24px] bg-gradient-to-br from-brand-orange/50 via-gray-300 to-brand-purple/50 p-[1.5px] shadow-[0_10px_30px_-12px_rgba(16,24,40,0.25)] transition-all duration-500 group-hover:-translate-y-1.5 group-hover:from-brand-orange group-hover:via-brand-purple/60 group-hover:to-brand-purple group-hover:shadow-[0_24px_48px_-20px_rgba(124,58,237,0.4)] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
-        <div className="relative flex h-full min-h-[210px] flex-col overflow-hidden rounded-[22.5px] bg-white p-5">
+        <div className="relative flex h-full flex-col overflow-hidden rounded-[22.5px] bg-white p-4 sm:min-h-[210px] sm:p-5">
           {/* watermark number */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-3 right-5 select-none text-[72px] font-black leading-none text-gray-900/[0.05] transition-colors duration-500 group-hover:text-gray-900/[0.08]"
+            className="pointer-events-none absolute bottom-3 right-5 hidden select-none sm:block text-[72px] font-black leading-none text-gray-900/[0.05] transition-colors duration-500 group-hover:text-gray-900/[0.08]"
           >
             {String(index + 1).padStart(2, "0")}
           </span>
@@ -69,11 +96,17 @@ export default function FeatureCard({ feature, index = 0 }) {
             >
               {Icon && <Icon className="h-5 w-5" />}
             </span>
-            <h3
-              className={`min-w-0 flex-1 truncate text-lg font-bold tracking-tight text-brand-gray transition-colors duration-300 ${t.text}`}
-            >
-              {feature.title}
-            </h3>
+            <div className="min-w-0 flex-1">
+              <h3
+                className={`truncate text-base font-bold tracking-tight text-brand-gray transition-colors duration-300 sm:text-lg ${t.text}`}
+              >
+                {feature.title}
+              </h3>
+              <p className="text-xs text-gray-500 sm:hidden">
+                {count} {count === 1 ? "guide" : "guides"}
+              </p>
+            </div>
+            <ArrowRight className="h-5 w-5 shrink-0 text-gray-400 sm:hidden" />
             <span
               className={`hidden shrink-0 items-center gap-1.5 rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-500 transition-colors duration-300 sm:inline-flex ${t.chip}`}
             >
@@ -84,7 +117,7 @@ export default function FeatureCard({ feature, index = 0 }) {
 
           {/* article list */}
           {articles.length > 0 && (
-            <ul className="relative mt-4 space-y-1.5">
+            <ul className="relative mt-4 hidden space-y-1.5 sm:block">
               {articles.slice(0, 3).map((a, i) => (
                 <li
                   key={a.slug ?? a.title ?? i}
@@ -100,8 +133,14 @@ export default function FeatureCard({ feature, index = 0 }) {
             </ul>
           )}
 
+          {extra > 0 && (
+            <p className="relative mt-2 hidden pl-4 text-xs font-semibold text-gray-400 sm:block">
+              +{extra} more {extra === 1 ? "guide" : "guides"}
+            </p>
+          )}
+
           {/* footer */}
-          <div className="relative mt-auto pt-4">
+          <div className="relative mt-auto hidden pt-4 sm:block">
             <span
               className={`inline-flex items-center gap-2 text-sm font-semibold text-brand-gray transition-colors duration-300 ${t.text}`}
             >

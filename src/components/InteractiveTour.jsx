@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -16,7 +16,17 @@ export default function InteractiveTour({ tour }) {
   const screen = tour.screens[screenIdx];
   const spots = screen.spots;
   const spot = spots[activeIdx];
-    const tips = spot.tips?.length
+  const viewRef = useRef(null);
+
+  useEffect(() => {
+    const el = viewRef.current;
+    if (!el) return;
+    el.scrollTo({
+      left: ((spot.x + spot.w / 2) / 100) * el.scrollWidth - el.clientWidth / 2,
+      behavior: "smooth",
+    });
+  }, [spot]);
+  const tips = spot.tips?.length
     ? spot.tips
     : ["Click the highlighted area on the screenshot to try it yourself."];
 
@@ -37,12 +47,12 @@ export default function InteractiveTour({ tour }) {
             Click any numbered dot to see what it does.
           </p>
         </div>
-        <div className="flex gap-1 rounded-full bg-gray-100 p-1">
+        <div className="no-scrollbar flex w-full gap-1 overflow-x-auto rounded-full bg-gray-100 p-1 sm:w-auto sm:max-w-full">
           {tour.screens.map((s, i) => (
             <button
               key={s.label}
               onClick={() => changeScreen(i)}
-              className={`rounded-full px-4 py-1.5 text-sm font-medium transition ${
+              className={`shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition ${
                 i === screenIdx
                   ? "bg-white text-brand-purple shadow-sm"
                   : "text-gray-500 hover:text-brand-gray"
@@ -56,82 +66,90 @@ export default function InteractiveTour({ tour }) {
 
       <div className="grid items-stretch gap-5 lg:grid-cols-12">
         {/* Screenshot */}
-        <div className="lg:col-span-8">
+        <div className="min-w-0 lg:col-span-8">
           <div
-            className="relative w-full overflow-hidden rounded-3xl border border-gray-200 bg-gray-50 shadow-lg shadow-brand-purple/10"
-            style={{ aspectRatio: ratio }}
+            ref={viewRef}
+            className="no-scrollbar overflow-x-auto rounded-3xl"
           >
-            <img
-              key={screenIdx}
-              src={screen.image}
-              alt={screen.label}
-              draggable={false}
-              onLoad={(e) =>
-                setRatios((r) => ({
-                  ...r,
-                  [screenIdx]: e.target.naturalWidth / e.target.naturalHeight,
-                }))
-              }
-              className="fade-up absolute inset-0 h-full w-full select-none object-cover"
-            />
-
-            {/* Spotlight */}
             <div
-              aria-hidden="true"
-              className="pointer-events-none absolute rounded-2xl border-2 border-brand-purple transition-all duration-500 ease-[cubic-bezier(.22,1,.36,1)]"
-              style={{
-                left: `${spot.x}%`,
-                top: `${spot.y}%`,
-                width: `${spot.w}%`,
-                height: `${spot.h}%`,
-                boxShadow: "0 0 0 9999px rgba(255,255,255,0.72)",
-              }}
-            />
+              className="relative w-[180%] sm:w-full overflow-hidden rounded-3xl border border-gray-200 bg-gray-50 shadow-lg shadow-brand-purple/10"
+              style={{ aspectRatio: ratio }}
+            >
+              <img
+                key={screenIdx}
+                src={screen.image}
+                alt={screen.label}
+                draggable={false}
+                onLoad={(e) =>
+                  setRatios((r) => ({
+                    ...r,
+                    [screenIdx]: e.target.naturalWidth / e.target.naturalHeight,
+                  }))
+                }
+                className="fade-up absolute inset-0 h-full w-full select-none object-cover"
+              />
 
-            {/* Numbered dots */}
-            {spots.map((s, i) => {
-              const on = i === activeIdx;
-              const [dx, dy] = s.dot ?? [s.x, s.y];
-              return (
-                <button
-                  key={s.title}
-                  onClick={() => setActiveIdx(i)}
-                  aria-label={s.title}
-                  className={`group absolute -translate-x-1/2 -translate-y-1/2 ${
-                    on ? "z-20" : "z-10"
-                  }`}
-                  style={{
-                    left: `max(14px, ${dx}%)`,
-                    top: `max(14px, ${dy}%)`,
-                  }}
-                >
-                  {!on && (
-                    <span className="absolute inset-0 animate-ping rounded-full bg-brand-orange/50" />
-                  )}
-                  <span
-                    className={`relative flex items-center justify-center rounded-full text-[11px] font-bold text-white ring-2 ring-white transition-all duration-300 group-hover:scale-125 ${
-                      on
-                        ? "h-7 w-7 scale-110 bg-brand-purple shadow-lg shadow-brand-purple/40"
-                        : "h-6 w-6 bg-brand-orange shadow-md shadow-brand-orange/30"
+              {/* Spotlight */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute rounded-2xl border-2 border-brand-purple transition-all duration-500 ease-[cubic-bezier(.22,1,.36,1)]"
+                style={{
+                  left: `${spot.x}%`,
+                  top: `${spot.y}%`,
+                  width: `${spot.w}%`,
+                  height: `${spot.h}%`,
+                  boxShadow: "0 0 0 9999px rgba(255,255,255,0.72)",
+                }}
+              />
+
+              {/* Numbered dots */}
+              {spots.map((s, i) => {
+                const on = i === activeIdx;
+                const [dx, dy] = s.dot ?? [s.x, s.y];
+                return (
+                  <button
+                    key={s.title}
+                    onClick={() => setActiveIdx(i)}
+                    aria-label={s.title}
+                    className={`group absolute -translate-x-1/2 -translate-y-1/2 ${
+                      on ? "z-20" : "z-10"
                     }`}
+                    style={{
+                      left: `max(14px, ${dx}%)`,
+                      top: `max(14px, ${dy}%)`,
+                    }}
                   >
-                    {i + 1}
-                  </span>
-                  <span
-                    className={`pointer-events-none absolute top-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-brand-gray px-2.5 py-1 text-[11px] font-medium text-white opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 ${
-                      dx > 70 ? "right-9" : "left-9"
-                    }`}
-                  >
-                    {s.title}
-                  </span>
-                </button>
-              );
-            })}
+                    {!on && (
+                      <span className="absolute inset-0 animate-ping rounded-full bg-brand-orange/50" />
+                    )}
+                    <span
+                      className={`relative flex items-center justify-center rounded-full text-[11px] font-bold text-white ring-2 ring-white transition-all duration-300 group-hover:scale-125 ${
+                        on
+                          ? "h-7 w-7 scale-110 bg-brand-purple shadow-lg shadow-brand-purple/40"
+                          : "h-6 w-6 bg-brand-orange shadow-md shadow-brand-orange/30"
+                      }`}
+                    >
+                      {i + 1}
+                    </span>
+                    <span
+                      className={`pointer-events-none absolute top-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-brand-gray px-2.5 py-1 text-[11px] font-medium text-white opacity-0 shadow-lg transition-opacity duration-200 group-hover:opacity-100 ${
+                        dx > 70 ? "right-9" : "left-9"
+                      }`}
+                    >
+                      {s.title}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
+        <p className="mt-2 text-center text-xs text-gray-400 sm:hidden">
+          Swipe to see the full screen
+        </p>
 
         {/* Details */}
-        <div className="relative min-h-[340px] lg:col-span-4 lg:min-h-0">
+        <div className="relative min-w-0 lg:col-span-4">
           <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-brand-purple/10 bg-gradient-to-br from-brand-purple/5 via-white to-brand-orange/5 shadow-lg shadow-brand-purple/5 lg:absolute lg:inset-0">
             {/* progress */}
             <div className="h-1 w-full bg-gray-100">
@@ -141,7 +159,7 @@ export default function InteractiveTour({ tour }) {
               />
             </div>
 
-            <div className="flex min-h-0 flex-1 flex-col p-6">
+            <div className="flex min-h-0 flex-1 flex-col p-4 sm:p-6">
               <span className="inline-flex w-fit items-center gap-2 rounded-full bg-brand-orange/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand-orange">
                 Step {activeIdx + 1} of {spots.length}
               </span>

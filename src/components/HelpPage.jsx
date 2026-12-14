@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ChevronLeft,
+  ChevronRight,
   Search,
   Lightbulb,
   ThumbsUp,
@@ -19,15 +20,22 @@ import {
 } from "lucide-react";
 
 import InteractiveTour from "./InteractiveTour";
+import StepGuide from "./StepGuide";
 
 const readTime = (a) => `${Math.max(1, Math.ceil(a.steps.length / 2))} min`;
 
-function GuideCard({ a, index, Icon, onOpen }) {
+function GuideCard({ a, index, Icon, onOpen, tinted }) {
   const orange = index % 2 === 0;
   return (
     <button
       onClick={() => onOpen(a)}
-      className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-gray-200 bg-white p-5 text-left shadow-sm transition-all duration-500 hover:-translate-y-1.5 hover:border-brand-purple/40 hover:shadow-[0_24px_48px_-20px_rgba(124,58,237,0.35)] motion-reduce:hover:translate-y-0"
+      className={`group relative flex h-full flex-col overflow-hidden rounded-3xl border p-5 text-left transition-all duration-500 hover:-translate-y-1.5 hover:shadow-[0_24px_48px_-20px_rgba(124,58,237,0.45)] motion-reduce:hover:translate-y-0 ${
+        !tinted
+          ? "border-gray-200 bg-white shadow-sm hover:border-brand-purple/40"
+          : orange
+            ? "border-brand-orange/40 bg-gradient-to-br from-brand-orange/15 via-white to-white shadow-md hover:border-brand-orange"
+            : "border-brand-purple/40 bg-gradient-to-br from-brand-purple/15 via-white to-white shadow-md hover:border-brand-purple"
+      }`}
     >
       <span
         aria-hidden="true"
@@ -83,7 +91,6 @@ export default function HelpPage({ data }) {
   const [activeId, setActiveId] = useState(null);
   const [activeSection, setActiveSection] = useState(sections[0]?.id);
   const [vote, setVote] = useState(null);
-  const [done, setDone] = useState([]);
 
   // Assistant panel (closed by default)
   const [chatOpen, setChatOpen] = useState(false);
@@ -134,7 +141,6 @@ export default function HelpPage({ data }) {
     setActiveId(a.id);
     setQuery("");
     setVote(null);
-    setDone([]);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -169,34 +175,48 @@ export default function HelpPage({ data }) {
   };
 
   const searchBox = (
-    <div className="relative mx-auto mb-6 mt-5 max-w-2xl">
+    <div className="relative w-full sm:w-80">
       <Search className="absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
       <input
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder={`Search in ${title}...`}
-        className="w-full rounded-full border border-gray-200 bg-white py-3.5 pl-12 pr-4 text-sm shadow-sm outline-none transition focus:border-brand-purple focus:ring-4 focus:ring-brand-purple/10"
+        className="w-full rounded-full border border-gray-200 bg-white py-3 pl-12 pr-4 text-base sm:py-3.5 sm:text-sm shadow-sm outline-none transition focus:border-brand-purple focus:ring-4 focus:ring-brand-purple/10"
       />
     </div>
   );
 
   return (
-    <div className="mx-auto flex max-w-[1500px] flex-col gap-8 px-4 py-4 xl:flex-row">
+    <div className="mx-auto flex max-w-[1500px] flex-col gap-8 px-3 pb-24 pt-4 sm:px-4 xl:flex-row">
       {/* Main */}
       <div className="min-w-0 flex-1">
-        <div className="mx-auto max-w-6xl">
+        <div className="mx-auto max-w-7xl">
           {/* Breadcrumb */}
-          <nav className="flex items-center gap-2 text-sm text-gray-400">
-            <Link
-              to="/"
-              className="group inline-flex items-center gap-1.5 font-medium transition-colors hover:text-brand-purple"
+          <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <nav
+              aria-label="Breadcrumb"
+              className="inline-flex w-fit items-center gap-1.5 rounded-full border border-gray-200 bg-white p-1.5 text-sm shadow-sm"
             >
-              <ArrowLeft className="h-3.5 w-3.5 text-brand-orange transition-transform duration-300 group-hover:-translate-x-1" />
-              Help center
-            </Link>
-            <span>/</span>
-            <span className="font-medium text-brand-purple">{title}</span>
-          </nav>
+              <Link
+                to="/"
+                className="group inline-flex items-center gap-2 rounded-full pr-2 font-medium text-gray-500 transition-colors hover:text-brand-purple"
+              >
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-orange/10 text-brand-orange transition-colors group-hover:bg-brand-orange group-hover:text-white">
+                  <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
+                </span>
+                Help center
+              </Link>
+              <ChevronRight className="h-4 w-4 text-gray-300" />
+              <button
+                onClick={goOverview}
+                aria-current={active ? undefined : "page"}
+                className="rounded-full bg-brand-purple/10 px-3.5 py-1 font-semibold text-brand-purple transition-colors hover:bg-brand-purple hover:text-white"
+              >
+                {title}
+              </button>
+            </nav>
+            {searchBox}
+          </div>
 
           {!active && !q && (
             <div className="relative pt-2 text-center">
@@ -229,7 +249,6 @@ export default function HelpPage({ data }) {
               </p>
             </div>
           )}
-          {searchBox}
 
           {/* Search results */}
           {q && (
@@ -256,40 +275,22 @@ export default function HelpPage({ data }) {
           {!q &&
             active &&
             (() => {
-              const section = sections.find((s) => s.id === active.sectionId);
-              const SecIcon = section?.icon;
-              const total = active.steps.length;
-              const progress = total
-                ? Math.round((done.length / total) * 100)
-                : 0;
-              const toggle = (i) =>
-                setDone((d) =>
-                  d.includes(i) ? d.filter((x) => x !== i) : [...d, i],
-                );
+              const SecIcon = sections.find(
+                (s) => s.id === active.sectionId,
+              )?.icon;
               const related = articles
                 .filter(
                   (a) => a.sectionId === active.sectionId && a.id !== active.id,
                 )
                 .slice(0, 3);
+              const prev = articles[activeIndex - 1];
+              const next = articles[activeIndex + 1];
 
               return (
-                <article key={active.id} className="fade-up mx-auto max-w-2xl">
-                  <p className="mb-4 text-sm text-gray-400">
-                    <button
-                      onClick={goOverview}
-                      className="hover:text-brand-purple"
-                    >
-                      {title}
-                    </button>
-                    <span className="mx-2">/</span>
-                    <span className="text-brand-purple">
-                      {active.sectionTitle}
-                    </span>
-                  </p>
-
-                  <div className="relative overflow-hidden rounded-3xl border border-brand-purple/10 bg-gradient-to-br from-brand-purple/5 via-white to-brand-orange/5 p-7">
-                    <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-brand-orange/10 blur-3xl" />
-                    <div className="relative flex items-start gap-4">
+                <article key={active.id} className="fade-up mx-auto">
+                  {/* Main card */}
+                  <div className="rounded-3xl border border-brand-purple/30 bg-gradient-to-br from-brand-purple/25 via-white to-brand-orange/25 p-4 shadow-[0_12px_40px_-12px_rgba(17,24,39,0.18)] sm:p-8">
+                    <div className="flex flex-col items-start gap-3 sm:flex-row sm:gap-4">
                       {SecIcon && (
                         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-brand-orange shadow-sm">
                           <SecIcon className="h-6 w-6" />
@@ -305,90 +306,18 @@ export default function HelpPage({ data }) {
                       </div>
                     </div>
 
-                    <div className="relative mt-6">
-                      <div className="mb-2 flex items-center justify-between text-xs font-medium text-gray-500">
-                        <span>
-                          {done.length} of {total} steps done
-                        </span>
-                        <span className="text-brand-purple">{progress}%</span>
+                    <StepGuide steps={active.steps} />
+
+                    {active.tip && (
+                      <div className="mt-6 flex items-center gap-3 border-t border-gray-200 pt-5">
+                        <Lightbulb className="h-5 w-5 shrink-0 text-brand-orange" />
+                        <p className="text-sm text-brand-gray">{active.tip}</p>
                       </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-gray-100">
-                        <div
-                          className="h-full rounded-full bg-gradient-to-r from-brand-orange to-brand-purple transition-all duration-500"
-                          style={{ width: `${progress}%` }}
-                        />
-                      </div>
-                    </div>
+                    )}
                   </div>
 
-                  <ol className="relative mt-8 space-y-4">
-                    <span
-                      className="absolute bottom-6 left-[27px] top-6 w-px bg-gray-200"
-                      aria-hidden="true"
-                    />
-                    {active.steps.map((step, i) => {
-                      const isDone = done.includes(i);
-                      return (
-                        <li
-                          key={i}
-                          className="fade-up relative"
-                          style={{ animationDelay: `${i * 70}ms` }}
-                        >
-                          <button
-                            onClick={() => toggle(i)}
-                            className={`group flex w-full items-start gap-4 rounded-2xl border p-4 text-left transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${
-                              isDone
-                                ? "border-brand-purple/30 bg-brand-purple/5"
-                                : "border-gray-100 bg-white hover:border-brand-purple/30"
-                            }`}
-                          >
-                            <span
-                              className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold transition-all duration-300 ${
-                                isDone
-                                  ? "scale-110 bg-brand-purple text-white"
-                                  : "bg-brand-orange/10 text-brand-orange group-hover:bg-brand-orange group-hover:text-white"
-                              }`}
-                            >
-                              {isDone ? <Check className="h-4 w-4" /> : i + 1}
-                            </span>
-                            <p
-                              className={`pt-1 transition-colors ${
-                                isDone
-                                  ? "text-gray-400 line-through decoration-gray-300"
-                                  : "text-brand-gray"
-                              }`}
-                            >
-                              {step}
-                            </p>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ol>
-
-                  {progress === 100 && (
-                    <div className="fade-up mt-4 flex items-center gap-3 rounded-2xl bg-green-50 p-4 text-sm font-medium text-green-700">
-                      <Check className="h-5 w-5" /> All done. Nice work!
-                    </div>
-                  )}
-
-                  {active.tip && (
-                    <div className="mt-6 flex gap-3 rounded-2xl border border-brand-orange/30 bg-gradient-to-r from-brand-orange/10 to-transparent p-5">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-orange text-white">
-                        <Lightbulb className="h-4 w-4" />
-                      </span>
-                      <div>
-                        <p className="text-xs font-semibold uppercase tracking-wider text-brand-orange">
-                          Pro tip
-                        </p>
-                        <p className="mt-1 text-sm text-brand-gray">
-                          {active.tip}
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="mt-10 rounded-2xl bg-gray-50 p-5">
+                  {/* Feedback card */}
+                  <div className="mt-6 rounded-3xl border border-gray-200 bg-white p-5 shadow-[0_12px_40px_-12px_rgba(17,24,39,0.18)]">
                     {vote ? (
                       <p className="flex items-center gap-2 text-sm font-medium text-brand-purple">
                         <Check className="h-4 w-4" /> Thanks for your feedback!
@@ -401,13 +330,13 @@ export default function HelpPage({ data }) {
                         <div className="flex gap-2">
                           <button
                             onClick={() => setVote("yes")}
-                            className="flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm transition hover:-translate-y-0.5 hover:border-green-500 hover:text-green-600"
+                            className="flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm hover:border-green-500 hover:text-green-600"
                           >
                             <ThumbsUp className="h-4 w-4" /> Yes
                           </button>
                           <button
                             onClick={() => setVote("no")}
-                            className="flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm transition hover:-translate-y-0.5 hover:border-red-400 hover:text-red-500"
+                            className="flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm hover:border-red-400 hover:text-red-500"
                           >
                             <ThumbsDown className="h-4 w-4" /> No
                           </button>
@@ -416,13 +345,13 @@ export default function HelpPage({ data }) {
                     )}
                   </div>
 
-                  {/* Related guides */}
+                  {/* Keep going card */}
                   {related.length > 0 && (
-                    <div className="mt-10">
+                    <div className="mt-6 rounded-3xl border border-gray-200 bg-gray-50 p-5 shadow-[0_12px_40px_-12px_rgba(17,24,39,0.18)] sm:p-6">
                       <h2 className="mb-4 text-lg font-semibold text-brand-gray">
                         Keep going
                       </h2>
-                      <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                         {related.map((a, i) => (
                           <GuideCard
                             key={a.id}
@@ -430,6 +359,7 @@ export default function HelpPage({ data }) {
                             index={i}
                             Icon={SecIcon}
                             onOpen={openArticle}
+                            tinted
                           />
                         ))}
                       </div>
@@ -437,39 +367,44 @@ export default function HelpPage({ data }) {
                   )}
 
                   {/* Prev / Next */}
-                  <div className="mt-8 grid gap-3 sm:grid-cols-2">
-                    {articles[activeIndex - 1] ? (
+                  <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    {prev ? (
                       <button
-                        onClick={() => openArticle(articles[activeIndex - 1])}
-                        className="group flex items-center gap-3 rounded-2xl border border-gray-100 p-4 text-left transition hover:-translate-y-0.5 hover:border-brand-purple/40 hover:shadow-md"
+                        onClick={() => openArticle(prev)}
+                        className="group inline-flex w-full items-center gap-3 sm:w-fit rounded-full border border-brand-purple/30 bg-white py-1.5 pl-1.5 pr-5 text-left shadow-sm transition-all hover:border-brand-purple hover:shadow-md"
                       >
-                        <ChevronLeft className="h-5 w-5 text-brand-orange transition group-hover:-translate-x-1" />
-                        <span>
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-purple/10 text-brand-purple transition-colors group-hover:bg-brand-purple group-hover:text-white">
+                          <ChevronLeft className="h-5 w-5 transition-transform group-hover:-translate-x-0.5" />
+                        </span>
+                        <span className="min-w-0">
                           <span className="block text-xs text-gray-400">
                             Previous
                           </span>
-                          <span className="text-sm font-medium text-brand-gray">
-                            {articles[activeIndex - 1].title}
+                          <span className="mt-0.5 block text-sm font-semibold text-brand-gray group-hover:text-brand-purple">
+                            {prev.title}
                           </span>
                         </span>
                       </button>
                     ) : (
-                      <span />
+                      <span className="hidden sm:block" />
                     )}
-                    {articles[activeIndex + 1] && (
+
+                    {next && (
                       <button
-                        onClick={() => openArticle(articles[activeIndex + 1])}
-                        className="group flex items-center justify-end gap-3 rounded-2xl border border-gray-100 p-4 text-right transition hover:-translate-y-0.5 hover:border-brand-purple/40 hover:shadow-md"
+                        onClick={() => openArticle(next)}
+                        className="group inline-flex w-full items-center justify-end gap-3 sm:w-fit rounded-full border border-brand-orange/40 bg-white py-1.5 pl-5 pr-1.5 text-right shadow-sm transition-all hover:border-brand-orange hover:shadow-md sm:ml-auto"
                       >
-                        <span>
+                        <span className="min-w-0">
                           <span className="block text-xs text-gray-400">
                             Next
                           </span>
-                          <span className="text-sm font-medium text-brand-gray">
-                            {articles[activeIndex + 1].title}
+                          <span className="mt-0.5 block text-sm font-semibold text-brand-gray group-hover:text-brand-orange">
+                            {next.title}
                           </span>
                         </span>
-                        <ArrowRight className="h-5 w-5 text-brand-orange transition group-hover:translate-x-1" />
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-orange/10 text-brand-orange transition-colors group-hover:bg-brand-orange group-hover:text-white">
+                          <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-0.5" />
+                        </span>
                       </button>
                     )}
                   </div>
@@ -511,7 +446,7 @@ export default function HelpPage({ data }) {
               )}
 
               {/* Section pills (wrap into rows, no scrollbar) */}
-              <div className="mx-auto mt-2 flex max-w-4xl flex-wrap justify-center gap-2.5 py-3">
+              <div className="no-scrollbar mt-2 flex gap-2.5 overflow-x-auto py-3 sm:mx-auto sm:max-w-4xl sm:flex-wrap sm:justify-center">
                 {sections.map((s) => {
                   const SIcon = s.icon;
                   const on = current.id === s.id;
@@ -519,7 +454,7 @@ export default function HelpPage({ data }) {
                     <button
                       key={s.id}
                       onClick={() => setActiveSection(s.id)}
-                      className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-all duration-300 ${
+                      className={`inline-flex shrink-0 whitespace-nowrap items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-all duration-300 ${
                         on
                           ? "border-transparent bg-gradient-to-r from-brand-orange to-brand-purple text-white shadow-md shadow-brand-purple/25"
                           : "border-gray-200 bg-white text-gray-600 hover:-translate-y-0.5 hover:border-brand-purple/40 hover:text-brand-purple"
@@ -684,9 +619,10 @@ export default function HelpPage({ data }) {
         <button
           onClick={() => setChatOpen(true)}
           aria-label="Open assistant"
-          className="fixed bottom-6 right-6 z-40 flex items-center gap-2 rounded-full bg-brand-purple px-5 py-3 text-sm font-semibold text-white shadow-xl shadow-brand-purple/30 transition hover:-translate-y-0.5"
+          className="fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full bg-brand-purple p-4 sm:bottom-6 sm:right-6 sm:px-5 sm:py-3 text-sm font-semibold text-white shadow-xl shadow-brand-purple/30 transition hover:-translate-y-0.5"
         >
-          <Sparkles className="h-4 w-4" /> Ask assistant
+          <Sparkles className="h-4 w-4" />{" "}
+          <span className="hidden sm:inline">Ask assistant</span>
         </button>
       )}
     </div>

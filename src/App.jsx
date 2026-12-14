@@ -5,6 +5,7 @@ import NotFound from "./pages/NotFound";
 import BusinessPulse from "./pages/features/BusinessPulse";
 import ProjectsTasks from "./pages/features/ProjectsTasks";
 import Inbox from "./pages/features/Inbox";
+import WhatsApp from "./pages/features/WhatsApp";
 import Files from "./pages/features/Files";
 import CommandCenter from "./pages/features/CommandCenter";
 import Workspaces from "./pages/features/Workspaces";
@@ -20,6 +21,7 @@ export default function App() {
         <Route path="/business-pulse" element={<BusinessPulse />} />
         <Route path="/projects-and-tasks" element={<ProjectsTasks />} />
         <Route path="/inbox" element={<Inbox />} />
+        <Route path="/whatsapp" element={<WhatsApp />} />
         <Route path="/files" element={<Files />} />
         <Route path="/command-center" element={<CommandCenter />} />
         <Route path="/workspaces" element={<Workspaces />} />

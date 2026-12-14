@@ -60,6 +60,7 @@ const sections = [
       title: f.title,
       desc: f.desc,
       href: `/${f.slug}`,
+      icon: f.icon,
     })),
   },
   ...menus.map((m) => ({ id: m.label, label: m.label, items: m.items })),
@@ -90,7 +91,7 @@ export default function Navbar() {
   const [openId, setOpenId] = useState(null); // what is open right now
   const [shownId, setShownId] = useState(null); // what the panel renders (keeps content while fading out)
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [mobileSection, setMobileSection] = useState(null);
+  const [mobileSection, setMobileSection] = useState("Features");
   const [scrolled, setScrolled] = useState(false);
   const timer = useRef(null);
   const { pathname } = useLocation();
@@ -125,7 +126,7 @@ export default function Navbar() {
 
   useEffect(() => {
     closeAll();
-    setMobileSection(null);
+    setMobileSection("Features");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
@@ -293,58 +294,108 @@ export default function Navbar() {
 
         {/* Mobile menu */}
         <div
-          className={`absolute inset-x-0 top-full max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-gray-100 bg-white px-4 transition-all duration-300 lg:hidden ${
+          className={`absolute inset-x-0 top-full flex h-[calc(100dvh-4rem)] flex-col bg-gray-50 transition-all duration-300 lg:hidden ${
             mobileOpen
-              ? "visible opacity-100"
+              ? "visible translate-y-0 opacity-100"
               : "invisible -translate-y-2 opacity-0 pointer-events-none"
           }`}
         >
-          {sections.map((s) => {
-            const open = mobileSection === s.id;
-            return (
-              <div
-                key={s.id}
-                className="border-b border-gray-100 last:border-0"
-              >
-                <button
-                  onClick={() => setMobileSection(open ? null : s.id)}
-                  aria-expanded={open}
-                  className={`flex w-full items-center justify-between py-4 text-left font-medium ${
-                    open ? "text-brand-purple" : "text-brand-gray"
-                  }`}
-                >
-                  {s.label}
-                  <ChevronDown
-                    className={`h-4 w-4 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
-                  />
-                </button>
+          <div className="flex-1 space-y-3 overflow-y-auto overscroll-contain p-4">
+            {sections.map((s) => {
+              const open = mobileSection === s.id;
+              const tiles = s.id === "Features";
+              return (
                 <div
-                  className={`grid transition-[grid-template-rows] duration-300 ease-out ${
-                    open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                  key={s.id}
+                  className={`overflow-hidden rounded-2xl border bg-white shadow-sm ${
+                    open ? "border-brand-purple/30" : "border-gray-200"
                   }`}
                 >
-                  <div className="overflow-hidden">
-                    <div className="pb-3 pl-2">
-                      {s.items.map((it) => (
-                        <SmartLink
-                          key={it.title}
-                          href={it.href}
-                          onClick={closeAll}
-                          className={`block rounded-lg px-3 py-2 text-sm transition ${
-                            pathname === it.href
-                              ? "bg-brand-purple/10 font-medium text-brand-purple"
-                              : "text-gray-600 hover:bg-gray-50 hover:text-brand-purple"
-                          }`}
-                        >
-                          {it.title}
-                        </SmartLink>
-                      ))}
+                  <button
+                    onClick={() => setMobileSection(open ? null : s.id)}
+                    aria-expanded={open}
+                    className={`flex w-full items-center justify-between px-4 py-4 text-left font-semibold ${
+                      open ? "text-brand-purple" : "text-brand-gray"
+                    }`}
+                  >
+                    {s.label}
+                    <span
+                      className={`flex h-7 w-7 items-center justify-center rounded-full ${
+                        open ? "bg-brand-purple text-white" : "bg-gray-100"
+                      }`}
+                    >
+                      <ChevronDown
+                        className={`h-4 w-4 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+                      />
+                    </span>
+                  </button>
+
+                  {open && (
+                    <div
+                      className={`nav-in px-3 pb-3 ${
+                        tiles ? "grid grid-cols-2 gap-2" : "space-y-1"
+                      }`}
+                    >
+                      {s.items.map((it, i) => {
+                        const Icon = it.icon;
+                        const on = pathname === it.href;
+                        return (
+                          <SmartLink
+                            key={it.title}
+                            href={it.href}
+                            onClick={closeAll}
+                            className={`rounded-xl border p-3 active:scale-[0.98] ${
+                              tiles ? "flex flex-col gap-2" : "block"
+                            } ${
+                              on
+                                ? "border-brand-purple/40 bg-brand-purple/10"
+                                : "border-gray-100 bg-gray-50"
+                            }`}
+                          >
+                            {Icon && (
+                              <span
+                                className={`flex h-9 w-9 items-center justify-center rounded-lg text-white ${
+                                  i % 2 === 0
+                                    ? "bg-brand-orange"
+                                    : "bg-brand-purple"
+                                }`}
+                              >
+                                <Icon className="h-4 w-4" />
+                              </span>
+                            )}
+                            <span
+                              className={`text-sm font-medium leading-snug ${
+                                on ? "text-brand-purple" : "text-brand-gray"
+                              }`}
+                            >
+                              {it.title}
+                            </span>
+                            {!tiles && (
+                              <span className="mt-0.5 block text-xs text-gray-500">
+                                {it.desc}
+                              </span>
+                            )}
+                          </SmartLink>
+                        );
+                      })}
                     </div>
-                  </div>
+                  )}
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
+
+          <div className="border-t border-gray-200 bg-white p-4">
+            <button
+              onClick={() => {
+                setMobileOpen(false);
+                setProfileOpen(true);
+              }}
+              className={`flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand-orange via-brand-orange to-brand-purple bg-[length:200%_100%] bg-left py-3 text-sm font-semibold text-white shadow-lg shadow-brand-orange/30 transition-all duration-500 hover:bg-right hover:shadow-brand-purple/30 active:scale-[0.98] ${focusCls}`}
+            >
+              <User className="h-4 w-4" /> Sign up or log in
+            </button>
+          </div>
         </div>
       </header>
 
@@ -360,7 +411,7 @@ export default function Navbar() {
         role="dialog"
         aria-modal="true"
         aria-label="Arazen account"
-        className={`fixed bottom-4 right-4 top-4 z-[70] flex w-[calc(100%-2rem)] max-w-3xl flex-col overflow-hidden rounded-[2rem] bg-white p-6 shadow-2xl transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:p-10 ${
+        className={`fixed bottom-4 right-4 top-4 z-[70] flex w-[calc(100%-2rem)] max-w-3xl flex-col overflow-y-auto rounded-[2rem] bg-white p-6 shadow-2xl transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:p-10 ${
           profileOpen
             ? "visible translate-x-0 opacity-100"
             : "invisible translate-x-[110%] opacity-0"

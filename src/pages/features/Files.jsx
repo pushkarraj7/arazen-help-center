@@ -1,6 +1,6 @@
 import HelpPage from "../../components/HelpPage";
-import { filesHelp } from "../../data/files";
+import { files } from "../../data/files";
 
-export default function Files() {
-  return <HelpPage data={filesHelp} />;
+export default function FilesPage() {
+  return <HelpPage data={files} />;
 }

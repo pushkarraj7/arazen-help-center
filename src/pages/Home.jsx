@@ -8,7 +8,7 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <section className="relative overflow-hidden bg-gradient-to-b from-white via-[#fff7ef] to-[#f8f5ff] py-20 sm:py-24">
+      <section className="relative overflow-hidden bg-gradient-to-b from-white via-[#fff7ef] to-[#f8f5ff] py-12 sm:py-24">
         {/* dot grid, faded at the edges */}
         <div
           aria-hidden="true"
@@ -33,8 +33,8 @@ export default function Home() {
           className="pointer-events-none absolute -right-24 bottom-0 h-80 w-80 rounded-full bg-brand-purple/15 blur-3xl"
         />
 
-        <div className="relative mx-auto px-6">
-          <div className="mx-auto mb-14 max-w-2xl text-center">
+<div className="relative mx-auto px-4 sm:px-6">
+  <div className="mx-auto mb-8 max-w-2xl text-center sm:mb-14">
             <span className="inline-flex items-center gap-2 rounded-full border border-brand-orange/20 bg-white/80 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-brand-orange shadow-sm backdrop-blur">
               <span className="h-1.5 w-1.5 rounded-full bg-brand-orange" />
               Arazen-wide support
@@ -65,9 +65,16 @@ export default function Home() {
             ))}
           </div> */}
 
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             {features.map((feature, i) => (
-              <div key={feature.slug} className="h-full">
+              <div
+                key={feature.slug}
+                className={`h-full ${
+                  i === features.length - 1 && features.length % 3 === 1
+                    ? "lg:col-start-2"
+                    : ""
+                }`}
+              >
                 <FeatureCard feature={feature} index={i} />
               </div>
             ))}
