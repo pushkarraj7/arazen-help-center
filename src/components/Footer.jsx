@@ -21,6 +21,8 @@ const socials = [
         <path d="M17.5 6.5h.01" />
       </svg>
     ),
+    color: "#E4405F",
+    bg: "linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)",
   },
   {
     name: "X",
@@ -31,6 +33,8 @@ const socials = [
         <path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772" />
       </svg>
     ),
+    color: "#000000",
+    bg: "#000000",
   },
   {
     name: "Facebook",
@@ -40,6 +44,8 @@ const socials = [
         <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
       </svg>
     ),
+    color: "#1877F2",
+    bg: "#1877F2",
   },
   {
     name: "YouTube",
@@ -50,6 +56,8 @@ const socials = [
         <path d="m10 15 5-3-5-3z" />
       </svg>
     ),
+    color: "#FF0000",
+    bg: "#FF0000",
   },
   {
     name: "Threads",
@@ -60,6 +68,8 @@ const socials = [
         <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" />
       </svg>
     ),
+    color: "#000000",
+    bg: "#000000",
   },
   {
     name: "LinkedIn",
@@ -71,61 +81,62 @@ const socials = [
         <circle cx="4" cy="4" r="2" />
       </svg>
     ),
+    color: "#0A66C2",
+    bg: "#0A66C2",
   },
 ];
 
+const linkClass =
+  "group relative text-sm text-gray-500 transition-colors duration-300 hover:text-brand-purple";
+
+const Underline = () => (
+  <span
+    aria-hidden="true"
+    className="absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-gradient-to-r from-brand-orange to-brand-purple transition-transform duration-300 group-hover:scale-x-100"
+  />
+);
+
 export default function Footer() {
   return (
-    <footer className="relative overflow-hidden border-t border-gray-100 bg-white">
-      {/* Top accent line */}
+    <footer className="relative overflow-hidden border-t border-gray-100 bg-gradient-to-b from-white to-[#fff7ef]">
+      {/* top accent line */}
       <div
         aria-hidden="true"
         className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-orange/60 to-transparent"
       />
+      {/* glows */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-20 bottom-0 h-48 w-48 rounded-full bg-brand-orange/10 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-20 bottom-0 h-48 w-48 rounded-full bg-brand-purple/10 blur-3xl"
+      />
 
-      <div className="mx-auto px-6 py-14">
-        <div className="grid gap-12 md:grid-cols-12">
+      <div className="relative mx-auto px-6 py-8">
+        <div className="grid gap-8 md:grid-cols-12">
           {/* Brand */}
-          <div className="md:col-span-5">
+          <div className="md:col-span-4">
             <Link to="/" className="inline-block">
-              <img src={logo} alt="Arazen" className="h-9 w-auto" />
+              <img src={logo} alt="Arazen" className="h-8 w-auto" />
             </Link>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-gray-500">
-              Guides, answers and walkthroughs to help you get the most out of
-              every part of the platform.
+            <p className="mt-3 max-w-xs text-sm leading-relaxed text-gray-500">
+              Quick guides and answers for every Arazen feature.
             </p>
-
-            <ul className="mt-6 flex flex-wrap gap-2.5">
-              {socials.map((s) => (
-                <li key={s.name}>
-                  <a
-                    href={s.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={s.name}
-                    title={s.name}
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-gray-200 text-brand-gray transition-all duration-300 hover:-translate-y-1 hover:border-brand-orange hover:bg-brand-orange hover:text-white hover:shadow-lg hover:shadow-brand-orange/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-purple/40"
-                  >
-                    <span className="h-[18px] w-[18px]">{s.icon}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
           </div>
 
           {/* Features */}
-          <nav className="md:col-span-4" aria-label="Features">
-            <h4 className="text-sm font-semibold uppercase tracking-wider text-brand-gray">
+          <nav className="md:col-span-5" aria-label="Features">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-brand-gray">
               Explore
             </h4>
-            <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5">
+            <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2">
               {features.map((f) => (
                 <li key={f.slug}>
-                  <Link
-                    to={`/${f.slug}`}
-                    className="text-sm text-gray-500 transition-colors hover:text-brand-purple"
-                  >
+                  <Link to={`/${f.slug}`} className={linkClass}>
                     {f.title}
+                    <Underline />
                   </Link>
                 </li>
               ))}
@@ -134,31 +145,49 @@ export default function Footer() {
 
           {/* Help */}
           <div className="md:col-span-3">
-            <h4 className="text-sm font-semibold uppercase tracking-wider text-brand-gray">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-brand-gray">
               Help
             </h4>
-            <ul className="mt-4 space-y-2.5 text-sm text-gray-500">
+            <ul className="mt-3 space-y-2">
               <li>
-                <Link to="/" className="transition-colors hover:text-brand-purple">
+                <Link to="/" className={linkClass}>
                   Help Center Home
+                  <Underline />
                 </Link>
               </li>
               <li>
-                <a
-                  href="mailto:support@arazen.io"
-                  className="transition-colors hover:text-brand-purple"
-                >
+                <a href="mailto:support@arazen.io" className={linkClass}>
                   Contact Support
+                  <Underline />
                 </a>
               </li>
             </ul>
           </div>
         </div>
 
-        {/* Bottom bar */}
-        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-gray-100 pt-6 text-sm text-gray-400 sm:flex-row">
-          <p>© {new Date().getFullYear()} Arazen. All rights reserved.</p>
-          <p>Help Center</p>
+        {/* Bottom bar: copyright + socials */}
+        <div className="mt-6 flex flex-col items-center justify-between gap-3 border-t border-gray-200/70 pt-4 sm:flex-row">
+          <p className="text-xs text-gray-400">
+            © {new Date().getFullYear()} Arazen. All rights reserved.
+          </p>
+
+          <ul className="flex items-center gap-2">
+            {socials.map((s) => (
+              <li key={s.name}>
+                <a
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={s.name}
+                  title={s.name}
+                  style={{ "--c": s.color, "--bg": s.bg }}
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 bg-white text-[color:var(--c)] transition-all duration-300 hover:-translate-y-0.5 hover:border-transparent hover:text-white hover:shadow-md hover:[background:var(--bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-purple/40"
+                >
+                  <span className="h-4 w-4">{s.icon}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </footer>
