@@ -1,4 +1,4 @@
-import Hero from "../components/Hero";
+import Hero from "../components/Hero2";
 import FeatureCard from "../components/FeatureCard";
 import { features } from "../data/features";
 // import Highlights from "../components/Highlights";
