@@ -1,5 +1,5 @@
 import ProductTiles from "./ProductTiles";
-import TopicCards from "./TopicCards";
+// import TopicCards from "./TopicCards";
 
 // The cards (names, icons, rows, topics) are written in src/data/helpCards.js
 export default function SupportSection() {
