@@ -1,6 +1,6 @@
 import { Routes, Route } from "react-router-dom";
 import MainLayout from "./layouts/MainLayout";
-// import Home from "./pages/Home";
+import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
 import BusinessPulse from "./pages/features/BusinessPulse";
 import ProjectsTasks from "./pages/features/ProjectsTasks";
@@ -27,7 +27,7 @@ export default function App() {
   return (
     <Routes>
         <Route element={<MainLayout />}>
-        <Route path="/" element={<HelpHome />} />
+        <Route path="/" element={<Home />} />
 
         <Route path="/business-pulse" element={<BusinessPulse />} />
         <Route path="/projects-and-tasks" element={<ProjectsTasks />} />

@@ -18,7 +18,7 @@ export const TILE_ROWS = [
     { label: "Pulse", href: "/business-pulse", icon: "pulse", color: "#1da27a", hint: "Live overview" },
     { label: "Tasks", href: "/projects-and-tasks", icon: "tasks", color: "#2c5697", hint: "Projects and to-dos" },
     { label: "Inbox", href: "/inbox", icon: "inbox", color: "#e8793a", hint: "All your messages",  },
-    { label: "WhatsApp", href: "#", icon: "whatsapp", color: "#25a05a", hint: "Chats and replies" },
+   { label: "WhatsApp", href: "/whatsapp", icon: "whatsapp", color: "#25a05a", hint: "Chats and replies" },
     { label: "Files", href: "/files", icon: "files", color: "#e3a02f", hint: "Docs and uploads" }
   ],
   [

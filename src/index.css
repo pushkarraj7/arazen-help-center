@@ -82,27 +82,31 @@
 
 
 
-@theme {
-  --color-brand: #7b35ed;
-  --color-brand-purple: #7b35ed;
-  --color-brand-orange: #e3a02f;
-  --color-brand-gray: #1c1e21;
+/* Product cards on Home: tinted with each product's own colour (--c) */
+.product-card {
+  background:
+    radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--c) 13%, transparent), transparent 60%),
+    linear-gradient(180deg, #ffffff, #fafbff);
+  border: 1px solid color-mix(in srgb, var(--c) 22%, #e5e8f0);
+  box-shadow:
+    0 1px 2px rgba(16, 24, 40, 0.05),
+    0 14px 28px -16px color-mix(in srgb, var(--c) 45%, transparent);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
 
-  --color-ink: #1c1e21;
-  --color-muted: #65676b;
-  --color-page: #f6f6f9;
+.product-link:hover .product-card,
+.product-link:focus-visible .product-card {
+  transform: translateY(-6px);
+  border-color: color-mix(in srgb, var(--c) 50%, white);
+  box-shadow:
+    0 24px 44px -18px color-mix(in srgb, var(--c) 50%, transparent),
+    0 4px 10px -2px rgba(16, 24, 40, 0.06);
+}
 
-  --font-sans: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
-
-  --animate-gradient-text: gradient-text 6s linear infinite;
-
-  @keyframes gradient-text {
-    0% {
-      background-position: 0% 50%;
-    }
-    100% {
-      background-position: 100% 50%;
-    }
+@media (prefers-reduced-motion: reduce) {
+  .product-link:hover .product-card,
+  .product-link:focus-visible .product-card {
+    transform: none;
   }
 }
 
@@ -186,4 +190,10 @@
 @media (prefers-reduced-motion: reduce) {
   .slide-from-right,
   .slide-from-left { animation: none; }
+}
+/* Stop the page from drifting or bouncing at the end */
+html,
+body {
+  overflow-x: clip;
+  overscroll-behavior-y: none;
 }
